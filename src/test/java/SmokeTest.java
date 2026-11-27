@@ -1,0 +1,6 @@
+import java.util.*;import java.nio.file.*;
+public final class SmokeTest {
+ static void check(boolean b){if(!b)throw new AssertionError();}
+ static void reject(Runnable r){try{r.run();throw new AssertionError("Expected rejection");}catch(Common.Error e){check(e.status==400);}}
+ public static void main(String[] a)throws Exception{var f=new HashMap<>(Map.of("title","Event","start","2026-11-27T09:00","end","2026-11-27T10:00","color","blue"));var r=Main.event(f,"id");check(r.get(1).equals("Event"));check(Main.view(r).get("id").equals("id"));f.put("end","2026-11-27T08:00");reject(()->Main.event(f,"id"));f.put("end","2026-11-27T10:00");f.put("allDay","true");reject(()->Main.event(f,"id"));f.put("start","2026-11-27T00:00");f.put("end","2026-11-28T00:00");check(Main.event(f,"id").get(4).equals("true"));f.put("color","bad");reject(()->Main.event(f,"id"));Path d=Files.createTempDirectory("calendar-test"),p=d.resolve("events.tsv");try{var s=new Common.Store(p,8);s.replace(List.of(r));check(new Common.Store(p,8).all().equals(List.of(r)));s.replace(List.of());check(new Common.Store(p,8).all().isEmpty());}finally{Files.deleteIfExists(p);Files.deleteIfExists(d);}System.out.println("Calendar: 8 checks passed");}
+}
